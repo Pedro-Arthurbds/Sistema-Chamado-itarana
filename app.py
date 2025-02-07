@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, redirect, flash, session
 import mysql.connector
 import os
-from db_config import DB_CONFIG 
+from config.db_config import DB_CONFIG 
 
 app = Flask(__name__)
 app.secret_key = 'supersecretkey'  

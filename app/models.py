@@ -1,3 +1,5 @@
+#model.py
+
 from app.db import conectar_bd
 import os
 
@@ -38,9 +40,9 @@ def resumo_chamados():
         SELECT 
             COUNT(*) AS total_chamados,
             COALESCE(SUM(CASE WHEN DATE(data_criacao) = CURDATE() THEN 1 ELSE 0 END),0) AS chamados_hoje,
-            COALESCE(SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END),0) AS chamados_pendentes,
-            COALESCE(SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END),0) AS chamados_em_andamento,
-            COALESCE(SUM(CASE WHEN status = 2 THEN 1 ELSE 0 END),0) AS chamados_concluidos
+            COALESCE(SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END),0) AS chamados_pendentes,
+            COALESCE(SUM(CASE WHEN status = 2 THEN 1 ELSE 0 END),0) AS chamados_em_andamento,
+            COALESCE(SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END),0) AS chamados_concluidos
         FROM chamados;
     """
 

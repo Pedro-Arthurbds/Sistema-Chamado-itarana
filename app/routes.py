@@ -1,3 +1,5 @@
+#routes.py
+
 from flask import Flask, render_template, request, redirect, flash, session
 from app.models import buscar_chamados_ativos, abrir_chamado, excluir_chamado, resumo_chamados
 from app.db import conectar_bd
@@ -103,3 +105,44 @@ def configure_routes(app):
         chamados = buscar_chamados_ativos()
         return render_template('pages/painel.html', resumos=resumos, chamados=chamados)
 
+    @app.route('/chamado/<int:id>', methods=['GET', 'POST'])
+    def detalhes_chamado(id):
+        if request.method == 'POST':
+            novo_status = int(request.form['status'])
+            atualizar_status_chamado(id, novo_status)
+            flash('Status do chamado atualizado com sucesso!', 'success')
+            return redirect(f'/chamado/{id}')
+        
+        chamado = buscar_chamado_por_id(id)
+        if not chamado:
+            flash('Chamado não encontrado!', 'danger')
+            return redirect('/painel/adm')
+        
+        return render_template('pages/detalhes_chamado.html', chamado=chamado)
+
+    # models.py
+    # Add these new functions to your existing models.py file
+
+    def buscar_chamado_por_id(id):
+        conexao = conectar_bd()
+        cursor = conexao.cursor(dictionary=True)
+        cursor.execute("""
+            SELECT * FROM chamados 
+            WHERE id = %s AND ativo = 'S'
+        """, (id,))
+        chamado = cursor.fetchone()
+        cursor.close()
+        conexao.close()
+        return chamado
+
+    def atualizar_status_chamado(id, novo_status):
+        conexao = conectar_bd()
+        cursor = conexao.cursor()
+        cursor.execute("""
+            UPDATE chamados 
+                SET status = %s
+            WHERE id = %s
+        """, (novo_status, id))
+        conexao.commit()
+        cursor.close()
+        conexao.close()

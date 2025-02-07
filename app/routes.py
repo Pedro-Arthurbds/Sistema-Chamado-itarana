@@ -1,6 +1,8 @@
 from flask import Flask, render_template, request, redirect, flash, session
-from app.models import buscar_chamados_ativos, abrir_chamado, excluir_chamado
+from app.models import buscar_chamados_ativos, abrir_chamado, excluir_chamado, resumo_chamados
 from app.db import conectar_bd
+import os
+
 
 def configure_routes(app):
 
@@ -16,10 +18,18 @@ def configure_routes(app):
         setor = request.form['setor']
         descricao = request.form['descricao']
         arquivo = request.files['arquivo']
-        
-        arquivo_blob = arquivo.read() if arquivo else None
+        status = 1
 
-        abrir_chamado(nome, contato, setor, descricao, arquivo_blob)
+        if arquivo:
+            arquivo_blob = arquivo.read()  
+            arquivo_nome = os.path.splitext(arquivo.filename)[0]  
+            arquivo_extensao = os.path.splitext(arquivo.filename)[1]  
+        else:
+            arquivo_blob = None
+            arquivo_nome = None
+            arquivo_extensao = None
+
+        abrir_chamado(nome, contato, setor, descricao, arquivo_blob, arquivo_nome, arquivo_extensao, status)
         flash('Chamado aberto com sucesso!', 'success')
         return redirect('/')
 
@@ -85,3 +95,11 @@ def configure_routes(app):
         session.clear()
         flash('Você foi desconectado com sucesso.', 'success')
         return redirect('/login')
+
+
+    @app.route('/painel/adm', methods=['GET', 'POST'])
+    def painel():
+        resumos = resumo_chamados()
+        chamados = buscar_chamados_ativos()
+        return render_template('pages/painel.html', resumos=resumos, chamados=chamados)
+

@@ -1,4 +1,5 @@
 from app.db import conectar_bd
+import os
 
 def buscar_chamados_ativos():
     conexao = conectar_bd()
@@ -9,13 +10,13 @@ def buscar_chamados_ativos():
     conexao.close()
     return chamados
 
-def abrir_chamado(nome, contato, setor, descricao, arquivo_blob):
+def abrir_chamado(nome, contato, setor, descricao, arquivo_blob, arquivo_nome, arquivo_extensao, status):
     conexao = conectar_bd()
     cursor = conexao.cursor()
     cursor.execute('''
-        INSERT INTO chamados (nome, contato, setor, descricao, arquivo)
-        VALUES (%s, %s, %s, %s, %s)
-    ''', (nome, contato, setor, descricao, arquivo_blob))
+        INSERT INTO chamados (nome, contato, setor, descricao, arquivo, arquivo_nome, arquivo_extensao, status)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+    ''', (nome, contato, setor, descricao, arquivo_blob, arquivo_nome, arquivo_extensao, status))
     conexao.commit()
     cursor.close()
     conexao.close()
@@ -27,3 +28,26 @@ def excluir_chamado(id):
     conexao.commit()
     cursor.close()
     conexao.close()
+
+
+def resumo_chamados():
+    conexao = conectar_bd()
+    cursor = conexao.cursor(dictionary=True)
+
+    consulta = """
+        SELECT 
+            COUNT(*) AS total_chamados,
+            COALESCE(SUM(CASE WHEN DATE(data_criacao) = CURDATE() THEN 1 ELSE 0 END),0) AS chamados_hoje,
+            COALESCE(SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END),0) AS chamados_pendentes,
+            COALESCE(SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END),0) AS chamados_em_andamento,
+            COALESCE(SUM(CASE WHEN status = 2 THEN 1 ELSE 0 END),0) AS chamados_concluidos
+        FROM chamados;
+    """
+
+    cursor.execute(consulta)
+    resultado = cursor.fetchone()
+
+    cursor.close()
+    conexao.close()
+    
+    return resultado

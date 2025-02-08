@@ -5,6 +5,8 @@ from app.models import buscar_chamados_ativos, abrir_chamado, excluir_chamado, r
 from app.db import conectar_bd
 import os
 from io import BytesIO
+from app.email_service import send_email 
+
 
 def configure_routes(app):
 
@@ -16,23 +18,42 @@ def configure_routes(app):
     @app.route('/abrir_chamado', methods=['POST'])
     def abrir_chamado_route():
         nome = request.form['nome']
-        contato = request.form['contato']
+        contato = request.form['contato'] 
         setor = request.form['setor']
         descricao = request.form['descricao']
         arquivo = request.files['arquivo']
         status = 1
 
         if arquivo:
-            arquivo_blob = arquivo.read()  
-            arquivo_nome = os.path.splitext(arquivo.filename)[0]  
-            arquivo_extensao = os.path.splitext(arquivo.filename)[1]  
+            arquivo_blob = arquivo.read()
+            arquivo_nome, arquivo_extensao = os.path.splitext(arquivo.filename)
         else:
             arquivo_blob = None
             arquivo_nome = None
             arquivo_extensao = None
 
-        abrir_chamado(nome, contato, setor, descricao, arquivo_blob, arquivo_nome, arquivo_extensao, status)
-        flash('Chamado aberto com sucesso!', 'success')
+        chamado_id = abrir_chamado(nome, contato, setor, descricao, arquivo_blob, arquivo_nome, arquivo_extensao, status)
+
+        subject = f"Confirmação de Abertura de Chamado #{chamado_id}"
+        message = f"""
+        Olá, {nome}!
+
+        Seu chamado foi aberto com sucesso.
+
+        **Detalhes do Chamado:**
+        - Código: {chamado_id}
+        - Setor: {setor}
+        - Descrição: {descricao}
+
+        Em breve, nossa equipe entrará em contato.
+
+        Atenciosamente,  
+        Equipe de Suporte
+        """
+
+        send_email(contato, subject, message)  
+
+        flash('Chamado aberto com sucesso! Um e-mail de confirmação foi enviado.', 'success')
         return redirect('/')
 
     @app.route('/excluir_chamado/<int:id>', methods=['POST'])
@@ -110,6 +131,36 @@ def configure_routes(app):
         if request.method == 'POST':
             novo_status = int(request.form['status'])
             atualizar_status_chamado(id, novo_status)
+
+            # Verificar se o status foi alterado para "Concluído" (status = 3)
+            if novo_status == 3:
+                chamado = buscar_chamado_por_id(id)
+                if chamado:
+                    nome = chamado['nome']
+                    contato = chamado['contato']
+                    setor = chamado['setor']
+                    descricao = chamado['descricao']
+                    
+                    # Enviar e-mail ao cliente
+                    subject = f"Finalização de Chamado #{id}"
+                    message = f"""
+                    Olá, {nome}!
+
+                    Seu chamado foi concluído com sucesso.
+
+                    **Detalhes do Chamado:**
+                    - Código: {id}
+                    - Setor: {setor}
+                    - Descrição: {descricao}
+
+                    Qualquer problema futuro, estaremos à disposição.
+
+                    Atenciosamente,  
+                    Equipe de Suporte
+                    """
+                    
+                    send_email(contato, subject, message)  # Função para enviar o e-mail
+
             flash('Status do chamado atualizado com sucesso!', 'success')
             return redirect(f'/chamado/{id}')
         
@@ -117,8 +168,9 @@ def configure_routes(app):
         if not chamado:
             flash('Chamado não encontrado!', 'danger')
             return redirect('/painel/adm')
-        
+
         return render_template('pages/detalhes_chamado.html', chamado=chamado)
+
 
     @app.route('/download_anexo/<int:id>')
     def download_anexo(id):

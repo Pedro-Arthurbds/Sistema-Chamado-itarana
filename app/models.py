@@ -15,13 +15,19 @@ def buscar_chamados_ativos():
 def abrir_chamado(nome, contato, setor, descricao, arquivo_blob, arquivo_nome, arquivo_extensao, status):
     conexao = conectar_bd()
     cursor = conexao.cursor()
+
     cursor.execute('''
         INSERT INTO chamados (nome, contato, setor, descricao, arquivo, arquivo_nome, arquivo_extensao, status)
         VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
     ''', (nome, contato, setor, descricao, arquivo_blob, arquivo_nome, arquivo_extensao, status))
+
     conexao.commit()
+    chamado_id = cursor.lastrowid 
+
     cursor.close()
     conexao.close()
+    return chamado_id
+
 
 def excluir_chamado(id):
     conexao = conectar_bd()

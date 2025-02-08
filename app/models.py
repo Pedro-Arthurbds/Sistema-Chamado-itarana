@@ -53,3 +53,27 @@ def resumo_chamados():
     conexao.close()
     
     return resultado
+
+def buscar_chamado_por_id(id):
+    conexao = conectar_bd()
+    cursor = conexao.cursor(dictionary=True)
+    cursor.execute("""
+        SELECT * FROM chamados 
+        WHERE id = %s AND ativo = 'S'
+    """, (id,))
+    chamado = cursor.fetchone()
+    cursor.close()
+    conexao.close()
+    return chamado
+
+def atualizar_status_chamado(id, novo_status):
+    conexao = conectar_bd()
+    cursor = conexao.cursor()
+    cursor.execute("""
+        UPDATE chamados 
+        SET status = %s
+        WHERE id = %s
+    """, (novo_status, id))
+    conexao.commit()
+    cursor.close()
+    conexao.close()

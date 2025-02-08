@@ -4,29 +4,33 @@
 
 {% block content %}
 <div class="container mt-4">
-    <div class="card shadow-lg">
-        <div class="card-header">
-            <h3 class="card-title">Chamado #{{ chamado.id }}</h3>
-        </div>
-        <div class="card-body">
-            <div class="row mb-4">
-                <div class="col-md-6">
-                    <h5>Informações do Requerente</h5>
-                    <p><strong>Nome:</strong> {{ chamado.nome }}</p>
-                    <p><strong>Contato:</strong> {{ chamado.contato }}</p>
-                    <p><strong>Setor:</strong> {{ chamado.setor }}</p>
+    <div class="card shadow-lg p-4 box-painel">
+        <h3 class="text-center titulo">Detalhes do Chamado #{{ chamado.id }}</h3>
+        
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label"><strong>Nome do Requerente:</strong></label>
+                    <p>{{ chamado.nome }}</p>
                 </div>
-                <div class="col-md-6">
-                    <h5>Informações do Chamado</h5>
-                    <p><strong>Data de Abertura:</strong> {{ chamado.data_criacao.strftime('%d/%m/%Y %H:%M') }}</p>
-                    <p><strong>Última Atualização:</strong> 
-                        {% if chamado.data_atualizacao %}
-                            {{ chamado.data_atualizacao.strftime('%d/%m/%Y %H:%M') }}
-                        {% else %}
-                            Sem atualizações
-                        {% endif %}
-                    </p>
-                    <p><strong>Status Atual:</strong>
+                <div class="mb-3">
+                    <label class="form-label"><strong>Contato:</strong></label>
+                    <p>{{ chamado.contato }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label"><strong>Setor:</strong></label>
+                    <p>{{ chamado.setor }}</p>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label"><strong>Data de Abertura:</strong></label>
+                    <p>{{ chamado.data_criacao.strftime('%d/%m/%Y %H:%M') }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label"><strong>Status Atual:</strong></label>
+                    <p>
                         {% if chamado.status == 1 %}
                             <span class="badge bg-warning">Pendente</span>
                         {% elif chamado.status == 2 %}
@@ -38,48 +42,59 @@
                         {% endif %}
                     </p>
                 </div>
+                {% if chamado.data_conclusao %}
+                <div class="mb-3">
+                    <label class="form-label"><strong>Data de Conclusão:</strong></label>
+                    <p>{{ chamado.data_conclusao.strftime('%d/%m/%Y %H:%M') }}</p>
+                </div>
+                {% endif %}
             </div>
+        </div>
 
-            <div class="row mb-4">
-                <div class="col-12">
-                    <h5>Descrição do Chamado</h5>
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="mb-3">
+                    <label class="form-label"><strong>Descrição do Chamado:</strong></label>
                     <p>{{ chamado.descricao }}</p>
                 </div>
             </div>
+        </div>
 
-            {% if chamado.arquivo %}
-            <div class="row mb-4">
-                <div class="col-12">
-                    <h5>Anexo</h5>
-                    <p>
-                        <a href="/download_anexo/{{ chamado.id }}" class="btn btn-sm btn-primary">
-                            <i class="bi bi-download"></i> Download {{ chamado.arquivo_nome }}{{ chamado.arquivo_extensao }}
+        {% if chamado.arquivo %}
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="mb-3">
+                    <label class="form-label"><strong>Arquivo Anexado:</strong></label>
+                    <div class="d-flex align-items-center">
+                        <span class="me-2">{{ chamado.arquivo_nome }}{{ chamado.arquivo_extensao }}</span>
+                        <a href="{{ url_for('download_anexo', id=chamado.id) }}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-download"></i> Download
                         </a>
-                    </p>
+                    </div>
                 </div>
             </div>
-            {% endif %}
+        </div>
+        {% endif %}
 
-            <form method="POST" class="mt-4">
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="status"><strong>Atualizar Status:</strong></label>
-                            <select name="status" id="status" class="form-select">
-                                <option value="1" {% if chamado.status == 1 %}selected{% endif %}>Pendente</option>
-                                <option value="2" {% if chamado.status == 2 %}selected{% endif %}>Em Andamento</option>
-                                <option value="3" {% if chamado.status == 3 %}selected{% endif %}>Concluído</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-md-6 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary">
-                            Atualizar Status
-                        </button>
+        <form method="POST" class="mt-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="status" class="form-label"><strong>Atualizar Status:</strong></label>
+                        <select name="status" id="status" class="form-select">
+                            <option value="1" {% if chamado.status == 1 %}selected{% endif %}>Pendente</option>
+                            <option value="2" {% if chamado.status == 2 %}selected{% endif %}>Em Andamento</option>
+                            <option value="3" {% if chamado.status == 3 %}selected{% endif %}>Concluído</option>
+                        </select>
                     </div>
                 </div>
-            </form>
-        </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Atualizar Status
+                    </button>
+                </div>
+            </div>
+        </form>
     </div>
 
     <div class="mt-3">

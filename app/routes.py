@@ -131,8 +131,7 @@ def configure_routes(app):
         if request.method == 'POST':
             novo_status = int(request.form['status'])
             atualizar_status_chamado(id, novo_status)
-
-            # Verificar se o status foi alterado para "Concluído" (status = 3)
+            
             if novo_status == 3:
                 chamado = buscar_chamado_por_id(id)
                 if chamado:
@@ -141,7 +140,6 @@ def configure_routes(app):
                     setor = chamado['setor']
                     descricao = chamado['descricao']
                     
-                    # Enviar e-mail ao cliente
                     subject = f"Finalização de Chamado #{id}"
                     message = f"""
                     Olá, {nome}!
@@ -159,7 +157,7 @@ def configure_routes(app):
                     Equipe de Suporte
                     """
                     
-                    send_email(contato, subject, message)  # Função para enviar o e-mail
+                    send_email(contato, subject, message)  
 
             flash('Status do chamado atualizado com sucesso!', 'success')
             return redirect(f'/chamado/{id}')

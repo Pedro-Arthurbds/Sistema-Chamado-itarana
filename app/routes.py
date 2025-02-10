@@ -34,7 +34,7 @@ def configure_routes(app):
 
         chamado_id = abrir_chamado(nome, contato, setor, descricao, arquivo_blob, arquivo_nome, arquivo_extensao, status)
 
-        subject = f"Confirmação de Abertura de Chamado #{chamado_id}"
+        subject = f"Confirmação de Abertura de Chamado N°{chamado_id}"
         message = f"""
         Olá, {nome}!
 

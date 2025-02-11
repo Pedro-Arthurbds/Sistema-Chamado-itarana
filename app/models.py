@@ -83,3 +83,56 @@ def atualizar_status_chamado(id, novo_status):
     conexao.commit()
     cursor.close()
     conexao.close()
+
+def buscar_chamados_por_status(status):
+    conexao = conectar_bd()
+    cursor = conexao.cursor()
+    cursor.execute("""
+        SELECT * FROM chamados 
+        WHERE status = %s AND ativo = 'S'
+    """, (status,))
+    chamados = cursor.fetchall()
+    cursor.close()
+    conexao.close()
+    return chamados
+
+
+def buscar_setores():
+    conexao = conectar_bd()
+    cursor = conexao.cursor()
+    cursor.execute("SELECT DISTINCT setor FROM chamados WHERE ativo = 'S'")
+    setores = cursor.fetchall()
+    cursor.close()
+    conexao.close()
+    return [setor[0] for setor in setores] 
+
+
+def buscar_chamados_filtrados(status_list=None, data_inicio=None, data_fim=None, setor=None):
+    conexao = conectar_bd()
+    cursor = conexao.cursor(dictionary=True)
+    
+    query = "SELECT * FROM chamados WHERE ativo = 'S'"
+
+    # Filtro por status
+    if status_list:
+        status_str = ",".join([str(s) for s in status_list])
+        query += f" AND status IN ({status_str})"
+    
+    # Filtro por data de início e fim
+    if data_inicio and data_fim:
+        query += " AND DATE(data_criacao) BETWEEN %s AND %s"
+    
+    # Filtro por setor
+    if setor:
+        query += f" AND setor = %s"
+    
+    # Executa a consulta
+    cursor.execute(query, (data_inicio, data_fim, setor) if data_inicio and data_fim else (setor,))
+    chamados = cursor.fetchall()
+    
+    cursor.close()
+    conexao.close()
+    
+    return chamados
+
+

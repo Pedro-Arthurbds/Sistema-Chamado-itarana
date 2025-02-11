@@ -1,7 +1,7 @@
 #routes.py
 
 from flask import Flask, render_template, request, redirect, flash, session, send_file
-from app.models import buscar_chamados_ativos, abrir_chamado, excluir_chamado, resumo_chamados, buscar_chamado_por_id, atualizar_status_chamado
+from app.models import buscar_chamados_ativos, abrir_chamado, excluir_chamado, resumo_chamados, buscar_chamado_por_id, atualizar_status_chamado, buscar_chamados_por_status, buscar_setores
 from app.db import conectar_bd
 import os
 from io import BytesIO
@@ -124,7 +124,11 @@ def configure_routes(app):
     def painel():
         resumos = resumo_chamados()
         chamados = buscar_chamados_ativos()
-        return render_template('pages/painel.html', resumos=resumos, chamados=chamados)
+
+        setores = buscar_setores()
+
+        return render_template('pages/painel.html', resumos=resumos, chamados=chamados, setores=setores)
+
 
     @app.route('/chamado/<int:id>', methods=['GET', 'POST'])
     def detalhes_chamado(id):
@@ -198,3 +202,30 @@ def configure_routes(app):
         
         flash('Arquivo não encontrado!', 'danger')
         return redirect(f'/chamado/{id}')
+
+
+    @app.route('/chamados/filtrar', methods=['GET'])
+    def filtrar_chamados():
+        status = request.args.get('status')
+        data_inicio = request.args.get('data_inicio')
+        data_fim = request.args.get('data_fim')
+        setor = request.args.get('setor')
+
+        if status is None:
+            return jsonify({'erro': 'O parâmetro "status" é obrigatório'}), 400
+
+        # Filtragem dos dados conforme os parâmetros
+        try:
+            status_list = [int(s) for s in status.split(',')] if status else []
+
+            chamados = buscar_chamados_filtrados(
+                status_list=status_list,
+                data_inicio=data_inicio,
+                data_fim=data_fim,
+                setor=setor
+            )
+
+            return jsonify(chamados)
+        except ValueError:
+            return jsonify({'erro': 'O parâmetro "status" deve ser um número inteiro'}), 400
+

@@ -124,21 +124,18 @@ def buscar_chamados_filtrados(data_inicio=None, data_fim=None, setor=None, tipo_
     cursor.execute(query)
     chamados = cursor.fetchall()
 
-    # Converter dados para formatos serializáveis
     chamados_serializaveis = []
     for chamado in chamados:
         chamado_dict = {}
         for key, value in chamado.items():
-            # Converter bytes para string com tratamento de erro
             if isinstance(value, bytes):
                 try:
                     value = value.decode('utf-8')
                 except UnicodeDecodeError:
                     try:
-                        value = value.decode('latin1')  # tenta latin1
+                        value = value.decode('latin1')
                     except UnicodeDecodeError:
-                        value = str(value)  # último recurso
-            # Converter datetime para string
+                        value = str(value)
            
             chamado_dict[key] = value
         chamados_serializaveis.append(chamado_dict)

@@ -1,7 +1,7 @@
 #routes.py
 
-from flask import Flask, render_template, request, redirect, flash, session, send_file
-from app.models import buscar_chamados_ativos, abrir_chamado, excluir_chamado, resumo_chamados, buscar_chamado_por_id, atualizar_status_chamado, buscar_chamados_por_status, buscar_setores
+from flask import Flask, render_template, request, redirect, flash, session, send_file, jsonify
+from app.models import buscar_chamados_ativos, abrir_chamado, excluir_chamado, resumo_chamados, buscar_chamado_por_id, atualizar_status_chamado, buscar_chamados_filtrados, buscar_setores
 from app.db import conectar_bd
 import os
 from io import BytesIO
@@ -210,11 +210,11 @@ def configure_routes(app):
         data_inicio = request.args.get('data_inicio')
         data_fim = request.args.get('data_fim')
         setor = request.args.get('setor')
+        tipo_data = request.args.get('tipo_data', 'abertura') 
 
         if status is None:
             return jsonify({'erro': 'O parâmetro "status" é obrigatório'}), 400
 
-        # Filtragem dos dados conforme os parâmetros
         try:
             status_list = [int(s) for s in status.split(',')] if status else []
 
@@ -222,10 +222,10 @@ def configure_routes(app):
                 status_list=status_list,
                 data_inicio=data_inicio,
                 data_fim=data_fim,
-                setor=setor
+                setor=setor,
+                tipo_data=tipo_data
             )
 
             return jsonify(chamados)
         except ValueError:
             return jsonify({'erro': 'O parâmetro "status" deve ser um número inteiro'}), 400
-

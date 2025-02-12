@@ -106,33 +106,28 @@ def buscar_setores():
     conexao.close()
     return [setor[0] for setor in setores] 
 
-
-def buscar_chamados_filtrados(status_list=None, data_inicio=None, data_fim=None, setor=None):
+def buscar_chamados_filtrados(data_inicio=None, data_fim=None, setor=None, tipo_data='abertura'):
     conexao = conectar_bd()
     cursor = conexao.cursor(dictionary=True)
+    params = []
     
     query = "SELECT * FROM chamados WHERE ativo = 'S'"
 
-    # Filtro por status
-    if status_list:
-        status_str = ",".join([str(s) for s in status_list])
-        query += f" AND status IN ({status_str})"
-    
-    # Filtro por data de início e fim
     if data_inicio and data_fim:
-        query += " AND DATE(data_criacao) BETWEEN %s AND %s"
+        campo_data = 'data_criacao' if tipo_data == 'abertura' else 'data_conclusao'
+        query += f" AND DATE({campo_data}) BETWEEN %s AND %s"
+        params.extend([data_inicio, data_fim])
     
     # Filtro por setor
     if setor:
-        query += f" AND setor = %s"
+        query += " AND setor = %s"
+        params.append(setor)
     
     # Executa a consulta
-    cursor.execute(query, (data_inicio, data_fim, setor) if data_inicio and data_fim else (setor,))
+    cursor.execute(query, tuple(params))
     chamados = cursor.fetchall()
     
     cursor.close()
     conexao.close()
     
     return chamados
-
-

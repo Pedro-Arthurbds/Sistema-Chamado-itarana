@@ -123,8 +123,7 @@ def configure_routes(app):
     @app.route('/painel/adm', methods=['GET', 'POST'])
     def painel():
         resumos = resumo_chamados()
-        chamados = buscar_chamados_ativos()
-
+        chamados = buscar_chamados_filtrados()
         setores = buscar_setores()
 
         return render_template('pages/painel.html', resumos=resumos, chamados=chamados, setores=setores)
@@ -204,28 +203,21 @@ def configure_routes(app):
         return redirect(f'/chamado/{id}')
 
 
-    @app.route('/chamados/filtrar', methods=['GET'])
+    @app.route('/chamados/filtrar', methods=['POST'])
     def filtrar_chamados():
-        status = request.args.get('status')
-        data_inicio = request.args.get('data_inicio')
-        data_fim = request.args.get('data_fim')
-        setor = request.args.get('setor')
-        tipo_data = request.args.get('tipo_data', 'abertura') 
-
-        if status is None:
-            return jsonify({'erro': 'O parâmetro "status" é obrigatório'}), 400
+        data = request.json
+        data_inicio = data.get('data_inicio')
+        data_fim = data.get('data_fim')
+        setor = data.get('setor')
+        tipo_data = data.get('tipo_data', 'abertura')
 
         try:
-            status_list = [int(s) for s in status.split(',')] if status else []
-
             chamados = buscar_chamados_filtrados(
-                status_list=status_list,
                 data_inicio=data_inicio,
                 data_fim=data_fim,
                 setor=setor,
                 tipo_data=tipo_data
             )
-
             return jsonify(chamados)
-        except ValueError:
-            return jsonify({'erro': 'O parâmetro "status" deve ser um número inteiro'}), 400
+        except ValueError as e:
+            return jsonify({'erro': f'Erro ao processar os filtros: {str(e)}'}), 400

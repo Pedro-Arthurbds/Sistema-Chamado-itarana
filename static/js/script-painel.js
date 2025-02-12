@@ -32,3 +32,28 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 });
 
+document.getElementById("btnFiltrar").addEventListener("click", function () {
+    const dataInicio = document.getElementById("dataInicio").value || null;
+    const dataFim = document.getElementById("dataFim").value || null;
+
+    const filtros = {
+        data_inicio: dataInicio,
+        data_fim: dataFim,
+        setor: document.getElementById("filtroSetor").value || null,
+        tipo_data: document.getElementById("tipoData").value || 'abertura'
+    };
+
+    console.log("Enviando filtros:", filtros); // Verifique se os dados estão corretos
+
+    fetch('/chamados/filtrar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(filtros)
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log("Resposta do servidor:", data);
+        atualizarTabelaChamados(data);
+    })
+    .catch(error => console.error('Erro ao buscar chamados:', error));
+});

@@ -39,7 +39,7 @@ pip install -r requirements.txt
 Com o ambiente virtual ativado e as dependências instaladas, execute o `app.py`:
 
 ```sh
-python app.py
+python run.py
 ```
 
 ### 5. Desativar o ambiente virtual (Opcional)

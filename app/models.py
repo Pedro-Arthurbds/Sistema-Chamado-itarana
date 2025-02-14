@@ -123,7 +123,6 @@ def buscar_chamados_filtrados(data_inicio=None, data_fim=None, setor=None, tipo_
         query += " AND setor = %s"
         params.append(setor)
     
-    # Executa a consulta
     cursor.execute(query, tuple(params))
     chamados = cursor.fetchall()
     

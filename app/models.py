@@ -106,27 +106,42 @@ def buscar_setores():
     conexao.close()
     return [setor[0] for setor in setores] 
 
+from datetime import datetime
+
 def buscar_chamados_filtrados(data_inicio=None, data_fim=None, setor=None, tipo_data='abertura'):
     conexao = conectar_bd()
     cursor = conexao.cursor(dictionary=True)
-    params = []
     
     query = "SELECT * FROM chamados WHERE ativo = 'S'"
-
+    
     if data_inicio and data_fim:
         campo_data = 'data_criacao' if tipo_data == 'abertura' else 'data_conclusao'
-        query += f" AND DATE({campo_data}) BETWEEN %s AND %s"
-        params.extend([data_inicio, data_fim])
-    
-    # Filtro por setor
+        query += f" AND DATE({campo_data}) BETWEEN '{data_inicio}' AND '{data_fim}'"
+
     if setor:
-        query += " AND setor = %s"
-        params.append(setor)
+        query += f" AND setor = '{setor}'"
     
-    cursor.execute(query, tuple(params))
+    cursor.execute(query)
     chamados = cursor.fetchall()
-    
+
+    chamados_serializaveis = []
+    for chamado in chamados:
+        chamado_dict = {}
+        for key, value in chamado.items():
+            if isinstance(value, bytes):
+                try:
+                    value = value.decode('utf-8')
+                except UnicodeDecodeError:
+                    try:
+                        value = value.decode('latin1')
+                    except UnicodeDecodeError:
+                        value = str(value)
+           
+            chamado_dict[key] = value
+        chamados_serializaveis.append(chamado_dict)
+    print(query)
+    print(chamados_serializaveis)
     cursor.close()
     conexao.close()
-    
-    return chamados
+
+    return chamados_serializaveis

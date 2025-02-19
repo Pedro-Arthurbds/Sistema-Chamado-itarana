@@ -1,7 +1,7 @@
 #routes.py
 
-from flask import Flask, render_template, request, redirect, flash, session, send_file
-from app.models import buscar_chamados_ativos, abrir_chamado, excluir_chamado, resumo_chamados, buscar_chamado_por_id, atualizar_status_chamado
+from flask import Flask, render_template, request, redirect, flash, session, send_file, jsonify
+from app.models import buscar_chamados_ativos, abrir_chamado, excluir_chamado, resumo_chamados, buscar_chamado_por_id, atualizar_status_chamado, buscar_chamados_filtrados, buscar_setores
 from app.db import conectar_bd
 import os
 from io import BytesIO
@@ -123,8 +123,11 @@ def configure_routes(app):
     @app.route('/painel/adm', methods=['GET', 'POST'])
     def painel():
         resumos = resumo_chamados()
-        chamados = buscar_chamados_ativos()
-        return render_template('pages/painel.html', resumos=resumos, chamados=chamados)
+        chamados = buscar_chamados_filtrados()
+        setores = buscar_setores()
+
+        return render_template('pages/painel.html', resumos=resumos, chamados=chamados, setores=setores)
+
 
     @app.route('/chamado/<int:id>', methods=['GET', 'POST'])
     def detalhes_chamado(id):
@@ -198,3 +201,23 @@ def configure_routes(app):
         
         flash('Arquivo não encontrado!', 'danger')
         return redirect(f'/chamado/{id}')
+
+
+    @app.route('/chamados/filtrar', methods=['POST'])
+    def filtrar_chamados():
+        data = request.json
+        data_inicio = data.get('data_inicio')
+        data_fim = data.get('data_fim')
+        setor = data.get('setor')
+        tipo_data = data.get('tipo_data', 'abertura')
+
+        try:
+            chamados = buscar_chamados_filtrados(
+                data_inicio=data_inicio,
+                data_fim=data_fim,
+                setor=setor,
+                tipo_data=tipo_data
+            )
+            return jsonify(chamados)
+        except ValueError as e:
+            return jsonify({'erro': f'Erro ao processar os filtros: {str(e)}'}), 400

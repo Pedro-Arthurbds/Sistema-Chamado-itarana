@@ -13,10 +13,10 @@ def send_email(to_email, subject, message):
     msg.attach(MIMEText(message, "plain"))
 
     try:
-        server = smtplib.SMTP("smtp.gmail.com", 587)
+        server = smtplib.SMTP("smtp.gmail.com", 587, )
         server.starttls()
         server.login(email, password)
-        server.sendmail(sender_email, to_email, msg.as_string())
+        server.sendmail(email, to_email, msg.as_string())
         server.quit()
         return True
     except Exception as e:

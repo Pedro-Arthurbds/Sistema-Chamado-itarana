@@ -15,22 +15,31 @@ def configure_routes(app):
         chamados = buscar_chamados_ativos()
         return render_template('pages/abrir_chamado.html', chamados=chamados)
 
+    EXTENSOES_PERMITIDAS = {'.png', '.jpg', '.jpeg', '.gif', '.pdf', '.doc', '.docx'}
+
     @app.route('/abrir_chamado', methods=['POST'])
     def abrir_chamado_route():
         nome = request.form['nome']
-        contato = request.form['contato'] 
+        contato = request.form['contato']
         setor = request.form['setor']
         descricao = request.form['descricao']
         arquivo = request.files['arquivo']
         status = 1
 
-        if arquivo:
-            arquivo_blob = arquivo.read()
+        arquivo_blob = None
+        arquivo_nome = None
+        arquivo_extensao = None
+
+        if arquivo and arquivo.filename:
             arquivo_nome, arquivo_extensao = os.path.splitext(arquivo.filename)
-        else:
-            arquivo_blob = None
-            arquivo_nome = None
-            arquivo_extensao = None
+            arquivo_extensao = arquivo_extensao.lower()  
+
+            if arquivo_extensao not in EXTENSOES_PERMITIDAS:
+                # print('Tipo de arquivo não permitido. Envie apenas imagens, PDFs ou documentos do Word.')
+                flash('Tipo de arquivo não permitido. Envie apenas imagens, PDFs ou documentos do Word.', 'danger')
+                return redirect('/')
+
+            arquivo_blob = arquivo.read()
 
         chamado_id = abrir_chamado(nome, contato, setor, descricao, arquivo_blob, arquivo_nome, arquivo_extensao, status)
 
@@ -51,10 +60,11 @@ def configure_routes(app):
         Equipe de Suporte
         """
 
-        send_email(contato, subject, message)  
+        send_email(contato, subject, message)
 
         flash('Chamado aberto com sucesso! Um e-mail de confirmação foi enviado.', 'success')
         return redirect('/')
+
 
     @app.route('/excluir_chamado/<int:id>', methods=['POST'])
     def excluir_chamado_route(id):

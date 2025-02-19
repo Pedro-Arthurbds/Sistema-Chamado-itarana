@@ -33,8 +33,10 @@
         </div>
 
         <div class="mb-3">
-            <label for="arquivo" class="form-label fw-bold">Anexar Foto:</label>
+            <label for="arquivo" class="form-label fw-bold">Anexar Arquivo:</label>
             <input type="file" id="arquivo" name="arquivo" class="form-control">
+            <div id="file-error" class="text-danger mt-2" style="display: none;"></div>
+            <button type="button" id="clear-file" class="btn btn-secondary mt-2">Limpar Anexo</button>
         </div>
 
         <button type="submit" class="btn btn-primary w-100 btn-lg">

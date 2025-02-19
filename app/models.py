@@ -139,8 +139,8 @@ def buscar_chamados_filtrados(data_inicio=None, data_fim=None, setor=None, tipo_
            
             chamado_dict[key] = value
         chamados_serializaveis.append(chamado_dict)
-    print(query)
-    print(chamados_serializaveis)
+    # print(query)
+    # print(chamados_serializaveis)
     cursor.close()
     conexao.close()
 

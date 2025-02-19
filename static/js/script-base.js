@@ -50,7 +50,7 @@ document.addEventListener("DOMContentLoaded", function() {
     const clearFileBtn = document.getElementById("clear-file");
     const form = document.getElementById("conteudo");
 
-    const extensoesPermitidas = ['.png', '.jpg', '.jpeg', '.gif', '.pdf', '.doc', '.docx'];
+    const extensoesPermitidas = ['.png', '.mp4', '.WMV', '.jpg', '.jpeg', '.gif', '.pdf', '.doc', '.docx'];
 
     arquivoInput.addEventListener("change", function() {
         if (arquivoInput.files.length > 0) {

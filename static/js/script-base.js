@@ -50,10 +50,8 @@ document.addEventListener("DOMContentLoaded", function() {
     const clearFileBtn = document.getElementById("clear-file");
     const form = document.getElementById("conteudo");
 
-    // Tipos de arquivos permitidos
     const extensoesPermitidas = ['.png', '.jpg', '.jpeg', '.gif', '.pdf', '.doc', '.docx'];
 
-    // Validação do arquivo antes do envio
     arquivoInput.addEventListener("change", function() {
         if (arquivoInput.files.length > 0) {
             let arquivo = arquivoInput.files[0];
@@ -62,20 +60,18 @@ document.addEventListener("DOMContentLoaded", function() {
             if (!extensoesPermitidas.includes(extensao)) {
                 fileError.innerText = "Tipo de arquivo não permitido. Envie apenas imagens, PDFs ou documentos do Word.";
                 fileError.style.display = "block";
-                arquivoInput.value = "";  // Limpa o campo de arquivo
+                arquivoInput.value = "";  
             } else {
                 fileError.style.display = "none";
             }
         }
     });
 
-    // Botão para limpar o anexo
     clearFileBtn.addEventListener("click", function() {
         arquivoInput.value = "";
         fileError.style.display = "none";
     });
 
-    // Impedir envio se houver erro no arquivo
     form.addEventListener("submit", function(event) {
         if (fileError.style.display === "block") {
             event.preventDefault();

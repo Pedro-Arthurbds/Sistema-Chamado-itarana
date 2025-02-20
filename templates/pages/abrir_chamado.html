@@ -36,12 +36,43 @@
             <label for="arquivo" class="form-label fw-bold">Anexar Arquivo:</label>
             <input type="file" id="arquivo" name="arquivo" class="form-control">
             <div id="file-error" class="text-danger mt-2" style="display: none;"></div>
-            <button type="button" id="clear-file" class="btn btn-secondary mt-2">Limpar Anexo</button>
+            <button type="button" id="clear-file" class="btn btn-primary mt-1">Limpar Anexo</button>
         </div>
 
         <button type="submit" class="btn btn-primary w-100 btn-lg">
             <i class="bi bi-send"></i> Enviar Chamado
         </button>
+        <div id="success-message" class="text-center mt-3 text-success fw-bold d-none">
+            <i class="bi bi-check-circle"></i> Chamado Enviado!
+        </div>
     </form>
 </div>
+
+<!-- Alerta do chamado sendo aberto -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050">
+    <div id="success-toast" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="bi bi-check-circle"></i> Chamado enviado com sucesso!
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById("conteudo").addEventListener("submit", function(event) {
+        event.preventDefault(); // Impede o envio imediato do formulário
+
+        let toastElement = new bootstrap.Toast(document.getElementById("success-toast"), {
+            delay: 10000 // 10.000ms = 10 segundos
+        });
+
+        toastElement.show(); // Exibe o toast
+
+        setTimeout(() => {
+            event.target.submit();
+        }, 2000);
+    });
+</script>
 {% endblock %}

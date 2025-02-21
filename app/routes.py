@@ -213,21 +213,25 @@ def configure_routes(app):
         return redirect(f'/chamado/{id}')
 
 
-    @app.route('/chamados/filtrar', methods=['POST'])
+    @app.route('/painel/adm/filtrar', methods=['POST'])
     def filtrar_chamados():
-        data = request.json
-        data_inicio = data.get('data_inicio')
-        data_fim = data.get('data_fim')
-        setor = data.get('setor')
-        tipo_data = data.get('tipo_data', 'abertura')
-
         try:
+            data = request.get_json()  # Obtém os dados do JSON enviado pelo fetch
+            data_inicio = data.get('data_inicio')
+            data_fim = data.get('data_fim')
+            setor = data.get('setor')
+            tipo_data = data.get('tipo_data', 'abertura')
+
             chamados = buscar_chamados_filtrados(
                 data_inicio=data_inicio,
                 data_fim=data_fim,
                 setor=setor,
                 tipo_data=tipo_data
             )
+
             return jsonify(chamados)
-        except ValueError as e:
-            return jsonify({'erro': f'Erro ao processar os filtros: {str(e)}'}), 400
+
+        except mysql.connector.Error as e:
+            return jsonify({'erro': f'Erro no banco de dados: {str(e)}'}), 500
+        except Exception as e:
+            return jsonify({'erro': f'Erro inesperado: {str(e)}'}), 400

@@ -5,7 +5,8 @@ from app.models import buscar_chamados_ativos, abrir_chamado, excluir_chamado, r
 from app.db import conectar_bd
 import os
 from io import BytesIO
-from app.email_service import send_email 
+from app.email_service import send_email
+import mysql.connector
 
 
 def configure_routes(app):
@@ -143,7 +144,10 @@ def configure_routes(app):
     def detalhes_chamado(id):
         if request.method == 'POST':
             novo_status = int(request.form['status'])
-            atualizar_status_chamado(id, novo_status)
+            
+            conclusao = request.form.get('conclusao')
+            
+            atualizar_status_chamado(id, novo_status, conclusao)
             
             if novo_status == 3:
                 chamado = buscar_chamado_por_id(id)
@@ -163,9 +167,11 @@ def configure_routes(app):
                     - Código: {id}
                     - Setor: {setor}
                     - Descrição: {descricao}
-
+                    - Conclusão: {conclusao}
+                    
                     Qualquer problema futuro, estaremos à disposição.
-
+                    Agradecemos por utilizar nosso sistema de chamados.
+                    
                     Atenciosamente,  
                     Equipe de Suporte
                     """

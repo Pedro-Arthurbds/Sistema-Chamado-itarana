@@ -72,14 +72,23 @@ def buscar_chamado_por_id(id):
     conexao.close()
     return chamado
 
-def atualizar_status_chamado(id, novo_status):
+def atualizar_status_chamado(id, novo_status, conclusao=None):
     conexao = conectar_bd()
     cursor = conexao.cursor()
-    cursor.execute("""
-        UPDATE chamados 
-        SET status = %s
-        WHERE id = %s
-    """, (novo_status, id))
+    
+    if conclusao is not None:
+        cursor.execute("""
+            UPDATE chamados  
+            SET status = %s, DESC_CONCLUSAO = %s
+            WHERE id = %s
+        """, (novo_status, conclusao, id))
+    else:
+        cursor.execute("""
+            UPDATE chamados  
+            SET status = %s
+            WHERE id = %s
+        """, (novo_status, id))
+    
     conexao.commit()
     cursor.close()
     conexao.close()

@@ -50,4 +50,7 @@ Caso deseje sair do ambiente virtual, use o comando:
 deactivate
 ```
 
+### Tela de Cadastro para o Painel Administrativo ###
+
+" http://127.0.0.1:5001/aplics/chamado/cadastro "
 

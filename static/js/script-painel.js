@@ -119,3 +119,81 @@ $(document).ready(function() {
         });
     }
 });
+
+
+function sortTable(columnIndex) {
+    const table = document.querySelector("table");
+    const tbody = table.querySelector("tbody");
+    const rows = Array.from(tbody.querySelectorAll("tr"));
+    const isAscending = table.getAttribute("data-sort-order") === "asc";
+    const multiplier = isAscending ? 1 : -1;
+    const sortKey = table.getAttribute("data-sort-column");
+
+    // Se clicarmos na mesma coluna, invertemos a direção
+    if (sortKey === String(columnIndex)) {
+        table.setAttribute("data-sort-order", isAscending ? "desc" : "asc");
+    } else {
+        // Se for uma coluna diferente, começamos com ascendente
+        table.setAttribute("data-sort-column", columnIndex);
+        table.setAttribute("data-sort-order", "asc");
+    }
+
+    rows.sort((a, b) => {
+        const aCell = a.cells[columnIndex];
+        const bCell = b.cells[columnIndex];
+        
+        // Usamos o atributo data-order se existir (deve conter timestamp)
+        if (aCell.hasAttribute("data-order") && bCell.hasAttribute("data-order")) {
+            const aValue = parseFloat(aCell.getAttribute("data-order"));
+            const bValue = parseFloat(bCell.getAttribute("data-order"));
+            return (aValue - bValue) * multiplier;
+        }
+        
+        // Fallback para ordenação por texto
+        const aText = aCell.textContent.trim();
+        const bText = bCell.textContent.trim();
+        
+        // Tratamento especial para datas no formato dd/mm/yyyy HH:MM
+        if (aText.includes("/") && bText.includes("/")) {
+            try {
+                const aParts = aText.split(" ");
+                const aDateParts = aParts[0].split("/");
+                const aTimeParts = aParts.length > 1 ? aParts[1].split(":") : ["0", "0"];
+                
+                const bParts = bText.split(" ");
+                const bDateParts = bParts[0].split("/");
+                const bTimeParts = bParts.length > 1 ? bParts[1].split(":") : ["0", "0"];
+                
+                const aDate = new Date(
+                    `${aDateParts[2]}-${aDateParts[1]}-${aDateParts[0]}T${aTimeParts[0]}:${aTimeParts[1]}:00`
+                );
+                
+                const bDate = new Date(
+                    `${bDateParts[2]}-${bDateParts[1]}-${bDateParts[0]}T${bTimeParts[0]}:${bTimeParts[1]}:00`
+                );
+                
+                if (!isNaN(aDate) && !isNaN(bDate)) {
+                    return (aDate - bDate) * multiplier;
+                }
+            } catch (e) {
+                console.error("Erro ao parsear datas:", e);
+            }
+        }
+        
+        // Fallback para comparação de texto simples
+        return aText.localeCompare(bText) * multiplier;
+    });
+
+    // Limpa o tbody
+    while (tbody.firstChild) {
+        tbody.removeChild(tbody.firstChild);
+    }
+
+    // Reinsere as linhas ordenadas
+    rows.forEach(row => tbody.appendChild(row));
+}
+
+// Adiciona os event listeners aos cabeçalhos da tabela
+document.querySelectorAll("th.sortable").forEach((th, index) => {
+    th.addEventListener("click", () => sortTable(index));
+});

@@ -1,6 +1,6 @@
 DB_CONFIG = {
-    'host': 'sistemachamado.mysql.uhserver.com',
-    'user': 'admchamado',
-    'password': 'chamado@2025',
+    'host': 'localhost',
+    'user': 'root',
+    'password': '',
     'database': 'sistemachamado'
 }

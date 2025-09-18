@@ -7,9 +7,20 @@ import os
 from io import BytesIO
 from app.email_service import send_email
 import mysql.connector
+from functools import wraps
 
 
 def configure_routes(app):
+
+    # Funcção para obrigar estar logado
+    def login_required(f):
+        @wraps(f)
+        def decorated_function(*args, **kwargs):
+            if 'usuario_id' not in session:
+                flash('Você precisa estar logado para acessar esta página.', 'warning')
+                return redirect('/')
+            return f(*args, **kwargs)
+        return decorated_function
 
     @app.route('/')
     def home():
@@ -68,6 +79,7 @@ def configure_routes(app):
 
 
     @app.route('/excluir_chamado/<int:id>', methods=['POST'])
+    @login_required # Chama a função para obrigar estar logado
     def excluir_chamado_route(id):
         excluir_chamado(id)
         flash('Chamado excluído com sucesso!', 'success')
@@ -132,6 +144,7 @@ def configure_routes(app):
 
 
     @app.route('/painel/adm', methods=['GET', 'POST'])
+    @login_required
     def painel():
         resumos = resumo_chamados()
         chamados = buscar_chamados_filtrados()
@@ -141,6 +154,7 @@ def configure_routes(app):
 
 
     @app.route('/chamado/<int:id>', methods=['GET', 'POST'])
+    @login_required
     def detalhes_chamado(id):
         if request.method == 'POST':
             novo_status = int(request.form['status'])
@@ -190,6 +204,7 @@ def configure_routes(app):
 
 
     @app.route('/download_anexo/<int:id>')
+    @login_required
     def download_anexo(id):
         conexao = conectar_bd()
         cursor = conexao.cursor(dictionary=True)
@@ -220,6 +235,7 @@ def configure_routes(app):
 
 
     @app.route('/painel/adm/filtrar', methods=['POST'])
+    @login_required
     def filtrar_chamados():
         try:
             data = request.get_json()  # Obtém os dados do JSON enviado pelo fetch

@@ -197,3 +197,4 @@ function sortTable(columnIndex) {
 document.querySelectorAll("th.sortable").forEach((th, index) => {
     th.addEventListener("click", () => sortTable(index));
 });
+

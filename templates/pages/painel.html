@@ -132,9 +132,130 @@
                     {% endfor %}
                 </tbody>
             </table>
+               <div id="paginacao-tabela" class="d-flex justify-content-center mt-3"></div>
         </div>
     </div>
 </div>
+
+<script>
+    function paginarTabela(tabelaId, linhasPorPagina = 10) {
+        const tabela = document.getElementById(tabelaId);
+        if (!tabela) return;
+        const linhas = Array.from(tabela.querySelectorAll('tr'));
+        let paginaAtual = 1;
+        const totalPaginas = Math.ceil(linhas.length / linhasPorPagina);
+
+        function renderizar() {
+            linhas.forEach((linha, i) => {
+                linha.style.display = (i >= (paginaAtual - 1) * linhasPorPagina && i < paginaAtual * linhasPorPagina) ? '' : 'none';
+            });
+            atualizarBotoes();
+        }
+
+        function atualizarBotoes() {
+            const paginacao = document.getElementById('paginacao-tabela');
+            paginacao.innerHTML = '';
+
+            const btnAnterior = document.createElement('button');
+            btnAnterior.textContent = 'Anterior';
+            btnAnterior.className = 'btn btn-outline-primary btn-sm mx-1';
+            btnAnterior.disabled = paginaAtual === 1;
+            btnAnterior.onclick = () => { paginaAtual--; renderizar(); };
+            paginacao.appendChild(btnAnterior);
+
+            for (let i = 1; i <= totalPaginas; i++) {
+                const btn = document.createElement('button');
+                btn.textContent = i;
+                btn.className = 'btn btn-sm mx-1 ' + (i === paginaAtual ? 'btn-primary' : 'btn-outline-primary');
+                btn.disabled = (i === paginaAtual);
+                btn.onclick = () => { paginaAtual = i; renderizar(); };
+                paginacao.appendChild(btn);
+            }
+
+            const btnProximo = document.createElement('button');
+            btnProximo.textContent = 'Próximo';
+            btnProximo.className = 'btn btn-outline-primary btn-sm mx-1';
+            btnProximo.disabled = paginaAtual === totalPaginas;
+            btnProximo.onclick = () => { paginaAtual++; renderizar(); };
+            paginacao.appendChild(btnProximo);
+        }
+
+        renderizar();
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+        paginarTabela('tabelaChamados', 10);
+    });
+
+    let paginador;
+window.addEventListener('DOMContentLoaded', function() {
+    paginador = paginarTabela('tabelaChamados', 10); // 10 por página
+
+    document.getElementById('btnFiltrar').addEventListener('click', function() {
+        aplicarFiltro();
+        paginador.atualizar();
+    });
+
+    // Também atualiza ao mudar os checkboxes de status
+    document.querySelectorAll('.status-filter').forEach(cb => {
+        cb.addEventListener('change', function() {
+            aplicarFiltro();
+            paginador.atualizar();
+        });
+    });
+});
+
+function aplicarFiltro() {
+    const statusSelecionados = Array.from(document.querySelectorAll('.status-filter:checked')).map(cb => cb.value);
+    const tipoData = document.getElementById('tipoData').value;
+    const dataInicio = document.getElementById('dataInicio').value;
+    const dataFim = document.getElementById('dataFim').value;
+    const setor = document.getElementById('filtroSetor').value;
+
+    document.querySelectorAll('#tabelaChamados tr').forEach(tr => {
+        let mostrar = true;
+
+        // Filtro status
+        const status = tr.getAttribute('data-status');
+        if (statusSelecionados.length && !statusSelecionados.includes(status)) {
+            mostrar = false;
+        }
+
+        // Filtro setor
+        if (setor && tr.children[3] && tr.children[3].textContent.trim() !== setor) {
+            mostrar = false;
+        }
+
+        // Filtro datas
+        if (dataInicio || dataFim) {
+            let dataTexto = '';
+            if (tipoData === 'abertura') {
+                dataTexto = tr.children[5]?.textContent.trim();
+            } else {
+                dataTexto = tr.children[6]?.textContent.trim();
+            }
+            // Formato esperado: 'dd/mm/yyyy hh:mm'
+            if (dataTexto && dataTexto !== 'Em aberto') {
+                const [dia, mes, anoHora] = dataTexto.split('/');
+                const [ano, hora] = anoHora.split(' ');
+                const dataLinha = new Date(`${ano}-${mes}-${dia}T${hora || '00:00'}`);
+                if (dataInicio) {
+                    const dataIni = new Date(dataInicio + 'T00:00');
+                    if (dataLinha < dataIni) mostrar = false;
+                }
+                if (dataFim) {
+                    const dataF = new Date(dataFim + 'T23:59');
+                    if (dataLinha > dataF) mostrar = false;
+                }
+            } else if (dataTexto === 'Em aberto' && tipoData === 'conclusao') {
+                mostrar = false;
+            }
+        }
+
+        tr.style.display = mostrar ? '' : 'none';
+    });
+}
+    </script>
 
 
 {% endblock %}

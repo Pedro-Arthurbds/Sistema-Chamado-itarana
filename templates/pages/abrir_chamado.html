@@ -63,13 +63,14 @@
             <div id="file-error" class="text-danger mt-2" style="display: none;"></div>
             <button type="button" id="clear-file" class="btn btn-primary mt-1">Limpar Anexo</button>
         </div>
-<!--
+
+
         
-        <div class="g-recaptcha" data-sitekey="6LeoVOEqAAAAANyXGtB7x2dGWr-Xh0jM59FW7hqU" data-callback="removeError"></div>
+        <div class="g-recaptcha" data-sitekey="6LcqJN0qAAAAAKi9YMLXIbvN8v2q_iRFMaJliTF1" data-callback="removeError"></div>
         <div id="recaptcha-error" class="text-danger fw-bold mt-2 d-none">
             <i class="bi bi-exclamation-circle"></i> Por favor, complete o reCAPTCHA antes de enviar.
         </div>
--->
+
         <br>
 
         <button type="submit" id="submit-btn" class="btn btn-primary w-100 btn-lg">
@@ -92,37 +93,6 @@
         </div>
     </div>
 </div>
-
-<!-- Alerta do chamado sendo aberto -->
-<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050">
-    <div id="success-toast" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
-        <div class="d-flex">
-            <div class="toast-body">
-                <i class="bi bi-check-circle"></i> Chamado enviado com sucesso!
-            </div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-    </div>
-</div>
-
-<script>
-document.getElementById('conteudo').addEventListener('submit', function(e) {
-    // Se o envio for via AJAX, remova o comentário abaixo:
-    // e.preventDefault();
-
-    // Exibe mensagem de sucesso após envio
-    setTimeout(function() {
-        // Mostra mensagem no formulário
-        document.getElementById('success-message').classList.remove('d-none');
-        // Mostra toast bootstrap
-        var toastEl = document.getElementById('success-toast');
-        if (toastEl) {
-            var toast = new bootstrap.Toast(toastEl);
-            toast.show();
-        }
-    }, 500); // tempo para aparecer após envio (ajuste se necessário)
-});
-</script>
 
 
 

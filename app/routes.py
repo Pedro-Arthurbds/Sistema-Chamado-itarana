@@ -59,17 +59,27 @@ def configure_routes(app):
         message = f"""
         Olá, {nome}!
 
-        Seu chamado foi aberto com sucesso.
+        Recebemos seu chamado e já estamos trabalhando para ajudá-lo(a).
 
-        **Detalhes do Chamado:**
-        - Código: {chamado_id}
-        - Setor: {setor}
-        - Descrição: {descricao}
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        📋 INFORMAÇÕES DO CHAMADO
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-        Em breve, nossa equipe entrará em contato.
+        🔢 Protocolo: #{chamado_id}
+        🏢 Setor: {setor}
+        📝 Descrição: {descricao}
+        
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-        Atenciosamente,  
-        Equipe de Suporte
+        Nossa equipe já foi notificada e irá analisar sua solicitação.
+        Você receberá atualizações sobre o andamento do seu chamado.
+
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+        Estamos à disposição para ajudá-lo(a)!
+
+        Atenciosamente,
+        Setor de Informática 🛠️
         """
 
         send_email(contato, subject, message)
